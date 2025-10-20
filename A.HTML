@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Birthday Surprise for My Love 💖</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Arial', sans-serif;
+      background: linear-gradient(135deg, #000000, #ff1493, #ffd700);
+      color: #fff;
+      overflow-x: hidden;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .container { width: 100%; max-width: 600px; text-align: center; padding: 20px; }
+    .hidden { display: none; }
+    .fade-in { opacity: 0; }
+    .heart { position: absolute; font-size: 2em; color: #ff1493; }
+    .sparkle { position: absolute; font-size: 1.5em; color: #ffd700; }
+    .question-bg { background: rgba(0,0,0,0.7); padding: 20px; border-radius: 10px; }
+    .button {
+      background: #ff1493;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 1.2em;
+      margin: 10px;
+    }
+    .button:hover { background: #ffd700; }
+    .game-area { position: relative; height: 400px; background: rgba(0,0,0,0.5); border-radius: 10px; overflow: hidden; }
+    .heart-catch { position: absolute; width: 50px; height: 50px; background: red; border-radius: 50%; }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 20px; }
+    .box { width: 80px; height: 80px; background: #ff1493; border-radius: 5px; cursor: pointer; }
+    .twist { background: rgba(0,0,0,0.9); padding: 20px; border-radius: 10px; }
+    .final { background: rgba(0,0,0,0.7); padding: 20px; border-radius: 10px; }
+    .glowing { text-shadow: 0 0 10px #ffd700; font-size: 2em; }
+    .confetti { position: absolute; width: 10px; height: 10px; background: #ffd700; border-radius: 50%; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Intro -->
+    <div id="intro" class="fade-in">
+      <div id="hearts"></div>
+      <div id="sparkles"></div>
+      <h1>Hey beautiful… I’ve made something just for you 💖</h1>
+      <button class="button" onclick="startIntro()">Let’s Start 💫</button>
+    </div>
+
+    <!-- Questions -->
+    <div id="questions" class="hidden question-bg">
+      <h2 id="question-text"></h2>
+      <div id="options"></div>
+      <div id="reaction" class="hidden"></div>
+    </div>
+
+    <!-- Mini Games -->
+    <div id="mini-games" class="hidden">
+      <h2 id="game-title"></h2>
+      <div class="game-area" id="game-area"></div>
+      <button class="button" id="next-game" onclick="goToTwist()" style="display:none;">Next 💖</button>
+    </div>
+
+    <!-- Emotional Twist -->
+    <div id="twist" class="hidden twist">
+      <h2>Sometimes we fight, sometimes we mess up… but I’ll always choose you again 💔❤️</h2>
+      <div id="heartbeat"></div>
+      <button class="button" onclick="goToFinal()">Continue 💕</button>
+    </div>
+
+    <!-- Final Surprise -->
+    <div id="final" class="hidden final">
+      <h1 class="glowing" id="name-display"></h1>
+      <button class="button" onclick="revealMessage()">Click for your final surprise 🎂</button>
+      <div id="message" class="hidden">
+        <p>You’re the best thing that ever happened to me. I love you endlessly 💕</p>
+        <div id="confetti"></div>
+      </div>
+      <button class="button" onclick="downloadLetter()">Download Surprise Letter 📄</button>
+      <button class="button" onclick="generateQuote()">Love Quote Generator 💬</button>
+      <button class="button" onclick="replay()">Replay 🔄</button>
+    </div>
+  </div>
+
+  <script>
+    const herName = prompt("What's her name?");
+    let questionIndex = 0;
+    let caughtHearts = 0;
+
+    const questions = [
+      { q: "What’s my favorite thing about you?", options: ["Your smile 😊", "Your laugh 😂", "Your eyes 👀", "Everything 💖"], correct: 3 },
+      { q: "If we get stuck on an island, what will you eat first — me or food? 😂", options: ["You! 😘", "Food 🍕", "Both 🤤", "Neither 😏"], correct: 0 },
+      { q: "Who says sorry first after a fight?", options: ["You 😇", "Me 🙈", "We both at once 💑", "No one, we kiss it out 😘"], correct: 3 },
+      { q: "Rate your cuteness out of 10 (wrong answers only 😜)", options: ["5", "7", "9", "11 (because you're extra)"], correct: 3 },
+    ];
+
+    // Intro Animation
+    gsap.to("#intro", { opacity: 1, duration: 2 });
+    for (let i = 0; i < 15; i++) {
+      const heart = document.createElement("div");
+      heart.className = "heart";
+      heart.innerHTML = "❤️";
+      heart.style.left = Math.random() * 100 + "%";
+      heart.style.top = Math.random() * 100 + "%";
+      document.getElementById("hearts").appendChild(heart);
+      gsap.to(heart, { y: -100, duration: 3, repeat: -1, ease: "power1.inOut" });
+    }
+
+    function startIntro() {
+      gsap.to("#intro", { opacity: 0, duration: 1, onComplete: () => {
+        document.getElementById("intro").classList.add("hidden");
+        document.getElementById("questions").classList.remove("hidden");
+        showQuestion();
+      }});
+    }
+
+    function showQuestion() {
+      if (questionIndex >= questions.length) {
+        goToMiniGames();
+        return;
+      }
+      const q = questions[questionIndex];
+      document.getElementById("question-text").innerText = q.q;
+      const optionsDiv = document.getElementById("options");
+      optionsDiv.innerHTML = "";
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.className = "button";
+        btn.innerText = opt;
+        btn.onclick = () => checkAnswer(i, q.correct);
+        optionsDiv.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(selected, correct) {
+      const reaction = document.getElementById("reaction");
+      reaction.classList.remove("hidden");
+      reaction.innerHTML = (selected === correct)
+        ? "Aww, you know me so well! 💖😘"
+        : "Haha, wrong! But still love you 😜";
+      gsap.from(reaction, { scale: 0, duration: 0.5 });
+      setTimeout(() => {
+        reaction.classList.add("hidden");
+        questionIndex++;
+        showQuestion();
+      }, 2000);
+    }
+
+    function goToMiniGames() {
+      document.getElementById("questions").classList.add("hidden");
+      document.getElementById("mini-games").classList.remove("hidden");
+      startCatchGame();
+    }
+
+    function startCatchGame() {
+      const area = document.getElementById("game-area");
+      area.innerHTML = "";
+      caughtHearts = 0;
+      for (let i = 0; i < 10; i++) {
+        const heart = document.createElement("div");
+        heart.className = "heart-catch";
+        heart.style.left = Math.random() * 90 + "%";
+        heart.style.top = "-50px";
+        area.appendChild(heart);
+        gsap.to(heart, { y: 400, duration: 3 + Math.random(), repeat: -1 });
+        heart.addEventListener("click", () => {
+          caughtHearts++;
+          gsap.to(heart, { scale: 0, duration: 0.3, onComplete: () => heart.remove() });
+          if (caughtHearts >= 10) document.getElementById("next-game").style.display = "block";
+        });
+      }
+    }
+
+    function goToTwist() {
+      document.getElementById("mini-games").classList.add("hidden");
+      document.getElementById("twist").classList.remove("hidden");
+      gsap.to("#heartbeat", { scale: 1.5, duration: 1, repeat: -1, yoyo: true });
+    }
+
+    function goToFinal() {
+      document.getElementById("twist").classList.add("hidden");
+      document.getElementById("final").classList.remove("hidden");
+      document.getElementById("name-display").innerText = `Happy Birthday ${herName} 🎂💖`;
+      gsap.from("#final", { opacity: 0, duration: 1 });
+    }
+
+    function revealMessage() {
+      document.getElementById("message").classList.remove("hidden");
+      for (let i = 0; i < 50; i++) {
+        const conf = document.createElement("div");
+        conf.className = "confetti";
+        conf.style.left = Math.random() * 100 + "%";
+        conf.style.top = Math.random() * 100 + "%";
+        document.getElementById("confetti").appendChild(conf);
+        gsap.to(conf, { y: 500, duration: 3 });
+      }
+    }
+
+    function downloadLetter() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      doc.text(`Dear ${herName},\n\nYou are my everything. Happy Birthday! 💕`, 10, 10);
+      doc.save("love-letter.pdf");
+    }
+
+    function generateQuote() {
+      const quotes = [
+        "Love is not about how many days, but how much you mean to me.",
+        "You are my today and all of my tomorrows.",
+        "In your eyes, I found my paradise."
+      ];
+      alert(quotes[Math.floor(Math.random() * quotes.length)]);
+    }
+
+    function replay() { location.reload(); }
+  </script>
+</body>
+</html>
